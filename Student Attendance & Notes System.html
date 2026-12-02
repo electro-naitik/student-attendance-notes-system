@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Attendance &amp; Notes System — Pro</title>
+<style>
+  :root{
+    --bg:#eef2f7; --surface:#ffffff; --surface-2:#f5f7fb;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+    --primary:#4f46e5; --primary-2:#7c3aed;
+    --green:#16a34a; --red:#dc2626; --amber:#f59e0b; --sky:#0ea5e9;
+    --shadow:0 10px 30px rgba(15,23,42,.08);
+    --radius:16px;
+  }
+  [data-theme="dark"]{
+    --bg:#0b1220; --surface:#151f33; --surface-2:#1b2740;
+    --text:#e2e8f0; --muted:#94a3b8; --border:#2b3a55;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; min-height:100vh; font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--text); transition:background .35s, color .35s;}
+
+  /* Header */
+  .header{background:linear-gradient(120deg,#4f46e5,#7c3aed,#db2777,#4f46e5);
+    background-size:300% 300%; animation:shift 14s ease infinite; color:#fff;
+    padding:24px 20px; box-shadow:0 10px 30px rgba(79,70,229,.35);}
+  @keyframes shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .header-inner{max-width:1120px; margin:0 auto; display:flex; justify-content:space-between;
+    align-items:center; gap:16px; flex-wrap:wrap;}
+  .header h1{margin:0; font-size:clamp(1.15rem,3vw,1.7rem); letter-spacing:.3px}
+  .header .sub{margin:6px 0 0; opacity:.9; font-size:.86rem}
+  .header .greet{font-size:.8rem; opacity:.85; margin-top:2px}
+  .header-actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .icon-btn{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35);
+    color:#fff; width:44px; height:44px; border-radius:50%; font-size:1.1rem; cursor:pointer;
+    transition:transform .25s, background .25s;}
+  .icon-btn:hover{background:rgba(255,255,255,.32); transform:rotate(18deg) scale(1.06)}
+
+  /* Layout */
+  .container{max-width:1120px; margin:0 auto; padding:22px 16px 60px;}
+  .card{background:var(--surface); border-radius:var(--radius); padding:20px 22px;
+    box-shadow:var(--shadow); margin-bottom:22px; border:1px solid var(--border);
+    animation:fadeUp .45s ease both;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  .card h2{margin:0 0 14px; font-size:1.05rem; letter-spacing:.4px; display:flex; align-items:center; gap:8px;}
+  .card-head{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;}
+  .card-head h2{margin:0}
+
+  /* Forms */
+  input,select,textarea{padding:11px 14px; border:1.6px solid var(--border); border-radius:10px;
+    background:var(--surface); color:var(--text); font-size:.9rem; font-family:inherit;
+    outline:none; transition:border-color .2s, box-shadow .2s, background .3s;}
+  textarea{width:100%; resize:vertical; min-height:110px; font-family:ui-monospace,Menlo,monospace;}
+  input::placeholder,textarea::placeholder{color:var(--muted)}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary); box-shadow:0 0 0 4px rgba(79,70,229,.16);}
+  .form-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .form-row input[type=text]{flex:1 1 190px; min-width:150px;}
+  .scope-select{padding:9px 10px; font-size:.78rem; border-radius:10px;}
+
+  .btn{border:none; border-radius:10px; padding:11px 16px; font-size:.88rem; font-weight:600;
+    cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+    transition:transform .15s, box-shadow .2s, background .2s;}
+  .btn:active{transform:scale(.95)}
+  .btn.primary{background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; box-shadow:0 6px 16px rgba(79,70,229,.35);}
+  .btn.primary:hover{box-shadow:0 10px 24px rgba(79,70,229,.5);}
+  .btn.ghost{background:var(--surface-2); color:var(--text); border:1.5px solid var(--border);}
+  .btn.ghost:hover{background:var(--border);}
+  .btn.danger{background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; box-shadow:0 6px 16px rgba(220,38,38,.3);}
+  .btn.success{background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff; box-shadow:0 6px 16px rgba(22,163,74,.3);}
+  .btn.small{padding:8px 12px; font-size:.78rem;}
+
+  /* Date bar */
+  .date-bar{display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:12px 14px; border-radius:12px; background:var(--surface-2);
+    border:1.5px dashed var(--border); margin-bottom:14px;}
+  .date-bar .lbl{font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.8px; color:var(--muted)}
+  .date-bar input[type=date]{flex:0 0 auto; font-weight:700;}
+
+  /* Stats */
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:22px;}
+  .stat{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px 18px; box-shadow:var(--shadow); position:relative; overflow:hidden;}
+  .stat::before{content:""; position:absolute; inset:0 auto 0 0; width:5px}
+  .stat.total::before{background:linear-gradient(#4f46e5,#7c3aed)}
+  .stat.present::before{background:linear-gradient(#22c55e,#16a34a)}
+  .stat.absent::before{background:linear-gradient(#f87171,#dc2626)}
+  .stat.late::before{background:linear-gradient(#fbbf24,#f59e0b)}
+  .stat.percent::before{background:linear-gradient(#38bdf8,#0ea5e9)}
+  .stat-label{display:block; font-size:.72rem; text-transform:uppercase; letter-spacing:.9px; color:var(--muted); font-weight:700;}
+  .stat-value{display:block; font-size:1.75rem; font-weight:800; margin-top:4px; line-height:1.1;}
+  .bar{height:7px; background:var(--surface-2); border-radius:99px; margin-top:10px; overflow:hidden;}
+  .bar-fill{height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#fbbf24,#16a34a); transition:width .5s ease;}
+
+  /* Table (desktop) */
+  .table-wrap{overflow-x:auto; border-radius:12px;}
+  table{width:100%; border-collapse:collapse; font-size:.88rem; min-width:720px;}
+  thead th{background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff;
+    padding:12px 10px; text-align:left; font-size:.74rem; text-transform:uppercase;
+    letter-spacing:.8px; font-weight:700; position:sticky; top:0;}
+  thead th[data-sort]{cursor:pointer; user-select:none;}
+  thead th[data-sort]:hover{filter:brightness(1.12);}
+  thead th.sort-asc::after{content:' ▲'; font-size:.65em;}
+  thead th.sort-desc::after{content:' ▼'; font-size:.65em;}
+  tbody td{padding:11px 10px; border-bottom:1px solid var(--border); vertical-align:middle;}
+  tbody tr{transition:background .22s;}
+  tbody tr:hover{background:var(--surface-2);}
+  tbody tr.present{background:rgba(22,163,74,.10);}
+  tbody tr.absent{background:rgba(220,38,38,.10);}
+  tbody tr.late{background:rgba(245,158,11,.12);}
+  td.roll{font-weight:700; color:var(--primary);}
+  td.name{font-weight:600;}
+  .name-inner{display:inline-flex; align-items:center; gap:8px;}
+  .avatar{display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; font-size:.7rem; font-weight:800; flex-shrink:0;}
+  .chip{display:inline-block; padding:4px 10px; border-radius:8px; font-size:.72rem;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--muted); font-weight:600;}
+  .badge{display:inline-block; padding:5px 11px; border-radius:99px; font-size:.72rem; font-weight:800;}
+  .badge.present{background:rgba(22,163,74,.16); color:#16a34a;}
+  .badge.absent{background:rgba(220,38,38,.16); color:#dc2626;}
+  .badge.late{background:rgba(245,158,11,.18); color:#d97706;}
+  .badge.none{background:rgba(100,116,139,.16); color:var(--muted);}
+  .pct-pill{display:inline-block; padding:4px 9px; border-radius:99px; font-weight:800; font-size:.74rem;
+    background:var(--surface-2); color:var(--text); border:1px solid var(--border); min-width:52px; text-align:center;}
+  .pct-pill.good{background:rgba(22,163,74,.16); color:#16a34a; border-color:rgba(22,163,74,.3);}
+  .pct-pill.mid{background:rgba(245,158,11,.18); color:#d97706; border-color:rgba(245,158,11,.3);}
+  .pct-pill.low{background:rgba(220,38,38,.16); color:#dc2626; border-color:rgba(220,38,38,.3);}
+  .actions{display:flex; gap:5px; flex-wrap:wrap;}
+  .act{border:none; width:32px; height:32px; border-radius:9px; cursor:pointer; color:#fff;
+    font-size:.85rem; display:grid; place-items:center; transition:transform .15s, filter .2s;}
+  .act:hover{transform:translateY(-2px); filter:brightness(1.12);}
+  .act.p{background:#16a34a} .act.a{background:#dc2626} .act.l{background:#f59e0b}
+  .act.e{background:#0ea5e9} .act.v{background:#7c3aed} .act.d{background:#64748b}
+  .empty-cell{text-align:center; padding:34px 10px; color:var(--muted); font-weight:600;}
+
+  /* Notes */
+  .notes-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; margin-top:16px;}
+  .note-card{border-radius:14px; padding:14px 16px; border-left:6px solid #3b82f6;
+    box-shadow:0 4px 14px rgba(15,23,42,.07); position:relative;
+    transition:transform .22s, box-shadow .22s; animation:pop .3s ease both;}
+  @keyframes pop{from{opacity:0; transform:scale(.94)} to{opacity:1; transform:scale(1)}}
+  .note-card:hover{transform:translateY(-4px); box-shadow:0 14px 28px rgba(15,23,42,.14);}
+  .note-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .note-title{font-weight:800; font-size:.92rem; word-break:break-word;}
+  .note-body{margin:8px 0 10px; font-size:.85rem; line-height:1.5; white-space:pre-wrap; word-break:break-word;}
+  .note-meta{font-size:.72rem; color:var(--muted); font-weight:600;}
+  .note-tools{display:flex; gap:2px;}
+  .note-tools button{background:transparent; border:none; cursor:pointer; font-size:.9rem;
+    opacity:.55; padding:2px 4px; border-radius:6px; transition:opacity .2s, background .2s;}
+  .note-tools button:hover{opacity:1; background:rgba(100,116,139,.15);}
+  .pinned{outline:2px dashed rgba(245,158,11,.6); outline-offset:2px;}
+  .empty-state{text-align:center; color:var(--muted); padding:26px 10px; font-weight:600; font-size:.9rem;}
+
+  /* Toasts */
+  .toasts{position:fixed; right:18px; bottom:18px; display:flex; flex-direction:column; gap:10px; z-index:900;}
+  .toast{background:var(--surface); color:var(--text); padding:13px 18px; border-radius:12px;
+    box-shadow:var(--shadow); font-size:.87rem; font-weight:700; border-left:5px solid var(--primary);
+    animation:slideIn .3s ease both; max-width:320px;}
+  .toast.success{border-left-color:var(--green)}
+  .toast.error{border-left-color:var(--red)}
+  .toast.warn{border-left-color:var(--amber)}
+  @keyframes slideIn{from{opacity:0; transform:translateX(40px)} to{opacity:1; transform:none}}
+  .toast.out{animation:slideOut .3s ease forwards}
+  @keyframes slideOut{to{opacity:0; transform:translateX(40px)}}
+
+  /* Dialogs */
+  dialog{border:none; border-radius:18px; padding:24px; background:var(--surface); color:var(--text);
+    box-shadow:0 24px 60px rgba(0,0,0,.35); max-width:460px; width:92%;}
+  dialog::backdrop{background:rgba(15,23,42,.55); backdrop-filter:blur(3px);}
+  dialog h3{margin:0 0 16px; font-size:1.05rem;}
+  dialog label{display:block; font-size:.76rem; font-weight:700; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.7px; margin-bottom:12px;}
+  dialog label input,dialog label select{width:100%; margin-top:6px; display:block;}
+  dialog p{margin:0 0 18px; font-size:.9rem; color:var(--muted); line-height:1.5;}
+  .dialog-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:18px; flex-wrap:wrap;}
+  .kbd{display:inline-block; background:var(--surface-2); border:1.5px solid var(--border);
+    border-bottom-width:3px; padding:2px 7px; border-radius:6px; font-family:ui-monospace,monospace;
+    font-size:.78rem; font-weight:700;}
+  .shortcut-grid{display:grid; grid-template-columns:1fr auto; gap:8px 18px; font-size:.86rem;}
+  .shortcut-grid .row{display:contents;}
+
+  /* Profile */
+  .profile-header{display:flex; gap:14px; align-items:center; margin-bottom:16px;}
+  .profile-avatar{width:56px; height:56px; border-radius:50%; display:grid; place-items:center;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; font-weight:800; font-size:1.2rem;}
+  .profile-name{font-weight:800; font-size:1.05rem;}
+  .profile-roll{font-size:.8rem; color:var(--muted); font-weight:600; margin-top:2px;}
+  .profile-mini-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;}
+  .mini{background:var(--surface-2); border-radius:10px; padding:8px; text-align:center; border:1px solid var(--border);}
+  .mini b{display:block; font-size:1.05rem;}
+  .mini span{font-size:.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;}
+  .history-list{max-height:220px; overflow:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface-2);}
+  .history-row{display:flex; justify-content:space-between; padding:8px 12px; border-bottom:1px solid var(--border); font-size:.82rem;}
+  .history-row:last-child{border-bottom:none;}
+  .history-row .date{font-weight:700; color:var(--muted);}
+
+  /* Confetti */
+  .confetti{position:fixed; top:-20px; width:10px; height:14px; border-radius:2px; z-index:9999;
+    pointer-events:none; animation:confettiFall linear forwards;}
+  @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg); opacity:.2}}
+
+  /* Footer */
+  footer{text-align:center; color:var(--muted); font-size:.82rem; padding:0 16px 40px; line-height:1.7;}
+  footer .team{display:inline-flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:4px;}
+  footer .team span{background:var(--surface); border:1px solid var(--border); padding:3px 10px;
+    border-radius:99px; font-weight:700; color:var(--text); font-size:.78rem;}
+  footer .heart{color:#db2777}
+  footer button{background:none; border:none; color:var(--red); font-weight:700; cursor:pointer;
+    font-size:.8rem; text-decoration:underline; margin-top:8px;}
+
+  /* ---------- MOBILE ---------- */
+  @media (max-width:700px){
+    .container{padding:16px 12px 50px;}
+    .card{padding:16px;}
+    .card-head{flex-direction:column; align-items:stretch;}
+    .card-head .form-row{flex-direction:column; align-items:stretch;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .stat-value{font-size:1.4rem;}
+
+    .form-row > input[type=text],
+    .form-row > select,
+    .form-row > button.btn{flex:1 1 100%; width:100%;}
+    .form-row > button.btn{justify-content:center;}
+
+    .table-wrap{overflow:visible;}
+    table{min-width:0; border-collapse:separate;}
+    thead{display:none;}
+    tbody{display:block;}
+    tbody tr{display:block; background:var(--surface); border:1px solid var(--border);
+      border-radius:12px; margin-bottom:12px; padding:6px 12px;
+      box-shadow:0 2px 8px rgba(15,23,42,.06);}
+    tbody tr.present{background:rgba(22,163,74,.08); border-color:rgba(22,163,74,.25);}
+    tbody tr.absent{background:rgba(220,38,38,.08); border-color:rgba(220,38,38,.25);}
+    tbody tr.late{background:rgba(245,158,11,.10); border-color:rgba(245,158,11,.25);}
+    tbody td{display:flex; justify-content:space-between; align-items:center; gap:10px;
+      padding:8px 0; border-bottom:1px dashed var(--border); text-align:right; font-size:.88rem;}
+    tbody td:last-child{border-bottom:none;}
+    tbody td::before{content:attr(data-label); font-size:.68rem; font-weight:800;
+      text-transform:uppercase; letter-spacing:.8px; color:var(--muted); flex-shrink:0;}
+    tbody td.empty-cell{display:block; text-align:center; border:none; padding:24px 6px;}
+    tbody td.empty-cell::before{content:none;}
+    .actions{justify-content:flex-end; gap:8px; flex-wrap:nowrap;}
+    .act{width:38px; height:38px; font-size:1rem;}
+    .note-tools button{font-size:1.05rem; padding:4px 6px;}
+    .btn.small{padding:10px 14px; font-size:.82rem;}
+    .profile-mini-stats{grid-template-columns:repeat(2,1fr);}
+  }
+
+  /* ---------- PRINT ---------- */
+  @media print{
+    body{background:#fff}
+    .no-print,button,input,select,textarea,.icon-btn,footer,.toasts,.date-bar,.form-row{display:none!important}
+    .header{background:#4f46e5!important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .card{box-shadow:none; border:1px solid #ccc; break-inside:avoid}
+    .table-wrap{overflow:visible!important}
+    table{display:table!important; min-width:0!important; border-collapse:collapse!important}
+    thead{display:table-header-group!important}
+    tbody{display:table-row-group!important}
+    tbody tr{display:table-row!important; padding:0!important; margin:0!important;
+      border:none!important; border-radius:0!important; box-shadow:none!important; background:#fff!important}
+    tbody td{display:table-cell!important; text-align:center!important; padding:8px!important;
+      border:1px solid #ccc!important; font-size:.8rem}
+    tbody td::before{content:none!important}
+    thead th{background:#4f46e5!important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>📚 Student Attendance &amp; Notes System</h1>
+      <p class="sub">Electronics &amp; Computer Engineering · 2nd Year Micro Project</p>
+      <p class="greet" id="greetLine">Welcome!</p>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+      <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Y)">↷</button>
+      <button class="icon-btn" id="shortcutsBtn" title="Keyboard shortcuts (?)">⌨️</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle dark mode">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="stats">
+    <div class="stat total"><span class="stat-label">Total Students</span><span class="stat-value" id="statTotal">0</span></div>
+    <div class="stat present"><span class="stat-label">Present</span><span class="stat-value" id="statPresent">0</span></div>
+    <div class="stat late"><span class="stat-label">Late</span><span class="stat-value" id="statLate">0</span></div>
+    <div class="stat absent"><span class="stat-label">Absent</span><span class="stat-value" id="statAbsent">0</span></div>
+    <div class="stat percent"><span class="stat-label">Attendance %</span><span class="stat-value" id="statPercent">0%</span>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>➕ Add New Student</h2>
+      <div class="form-row no-print">
+        <button class="btn ghost small" id="importCsvBtn">📥 Import / Backup</button>
+        <button class="btn ghost small" id="printBtn">🖨 Print Report</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <input type="text" id="name" placeholder="Enter Student Name" autocomplete="off">
+      <input type="text" id="roll" placeholder="Enter Roll No" autocomplete="off">
+      <select id="branch"></select>
+      <button class="btn primary" id="addBtn">Add Student</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>🗓️ Attendance</h2>
+      <div class="form-row no-print">
+        <button class="btn success small" data-bulk="present">✅ All Present</button>
+        <button class="btn ghost small" data-bulk="late">🕒 All Late</button>
+        <button class="btn danger small" data-bulk="absent">❌ All Absent</button>
+        <button class="btn ghost small" data-bulk="reset">↺ Reset Day</button>
+        <select id="exportScope" class="scope-select" title="What to include in the CSV">
+          <option value="all">📅 All dates</option>
+          <option value="current">📍 Current date only</option>
+        </select>
+        <button class="btn ghost small" id="exportBtn">⬇ Export CSV</button>
+      </div>
+    </div>
+
+    <div class="date-bar">
+      <span class="lbl">Attendance Date</span>
+      <button class="btn ghost small no-print" id="prevDate" title="Previous day">◀</button>
+      <input type="date" id="attDate">
+      <button class="btn ghost small no-print" id="nextDate" title="Next day">▶</button>
+      <button class="btn ghost small no-print" id="todayBtn">Today</button>
+      <span class="lbl" id="dateInfo" style="margin-left:auto"></span>
+    </div>
+
+    <div class="form-row" style="margin-bottom:14px">
+      <input type="text" id="search" placeholder="🔍 Search by name, roll or branch…" autocomplete="off">
+      <select id="branchFilter"></select>
+      <select id="statusFilter">
+        <option value="all">All Statuses</option>
+        <option value="Present">Present</option>
+        <option value="Late">Late</option>
+        <option value="Absent">Absent</option>
+        <option value="">Unmarked</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="roll">Roll No</th>
+            <th data-sort="name">Name</th>
+            <th data-sort="branch">Branch</th>
+            <th data-sort="status">Status</th>
+            <th data-sort="pct">Overall %</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>📝 Subject Notes</h2>
+      <div class="form-row no-print">
+        <input type="text" id="noteSearch" placeholder="🔍 Search notes…" autocomplete="off" style="min-width:180px">
+      </div>
+    </div>
+    <div class="form-row">
+      <input type="text" id="noteTitle" placeholder="Subject – e.g. Signals &amp; Systems" autocomplete="off">
+      <input type="text" id="noteText" placeholder="Write your note…" autocomplete="off">
+      <select id="noteColor">
+        <option value="blue">🔵 Blue</option>
+        <option value="green">🟢 Green</option>
+        <option value="amber">🟡 Amber</option>
+        <option value="pink">🩷 Pink</option>
+        <option value="violet">🟣 Violet</option>
+      </select>
+      <button class="btn primary no-print" id="addNoteBtn">Add Note</button>
+    </div>
+    <div id="notes" class="notes-grid"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div>Data is saved automatically in your browser · <button id="resetAllBtn">Reset all data</button></div>
+  <div style="margin-top:10px">Made with <span class="heart">❤</span> by</div>
+  <div class="team">
+    <span>Naitik</span>
+    <span>Sarthak</span>
+    <span>Varun</span>
+    <span>Amit</span>
+    <span>Aditya</span>
+  </div>
+  <div style="margin-top:6px; font-size:.76rem">Students of College · Electronics &amp; Computer Engineering</div>
+</footer>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- EDIT DIALOG -->
+<dialog id="editDialog">
+  <form id="editForm">
+    <h3>✎ Edit Student</h3>
+    <label>Name <input type="text" id="editName" required></label>
+    <label>Roll No <input type="text" id="editRoll" required></label>
+    <label>Branch <select id="editBranch"></select></label>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" id="editCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save Changes</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- CONFIRM DIALOG -->
+<dialog id="confirmDialog">
+  <h3 id="confirmTitle">Are you sure?</h3>
+  <p id="confirmMsg"></p>
+  <div class="dialog-actions">
+    <button type="button" class="btn ghost" id="confirmNo">Cancel</button>
+    <button type="button" class="btn danger" id="confirmYes">Delete</button>
+  </div>
+</dialog>
+
+<!-- PROFILE DIALOG -->
+<dialog id="profileDialog">
+  <div id="profileContent"></div>
+  <div class="dialog-actions">
+    <button type="button" class="btn ghost" id="profileClose">Close</button>
+  </div>
+</dialog>
+
+<!-- IMPORT / BACKUP DIALOG -->
+<dialog id="importDialog">
+  <h3>📥 Import Students / Restore Backup</h3>
+  <label>Paste students (one per line: <b>Roll No, Name, Branch</b>)</label>
+  <textarea id="importText" placeholder="04, Ananya Deshmukh, Electronics &amp; Computer
+05, Rohan Kulkarni, Computer
+06, Isha More, Electronics"></textarea>
+  <div class="dialog-actions">
+    <button type="button" class="btn ghost" id="importCancel">Cancel</button>
+    <button type="button" class="btn primary" id="importCsvConfirm">Import CSV</button>
+  </div>
+  <hr style="border:none;border-top:1px dashed var(--border);margin:18px 0">
+  <label>Restore full JSON backup</label>
+  <input type="file" id="restoreFile" accept="application/json,.json">
+  <div class="dialog-actions">
+    <button type="button" class="btn ghost" id="backupBtn">💾 Download Backup</button>
+  </div>
+</dialog>
+
+<!-- SHORTCUTS DIALOG -->
+<dialog id="shortcutsDialog">
+  <h3>⌨️ Keyboard Shortcuts</h3>
+  <div class="shortcut-grid">
+    <div class="row"><span>Focus search</span><span><span class="kbd">/</span></span></div>
+    <div class="row"><span>New student</span><span><span class="kbd">N</span></span></div>
+    <div class="row"><span>Undo</span><span><span class="kbd">Ctrl</span> + <span class="kbd">Z</span></span></div>
+    <div class="row"><span>Redo</span><span><span class="kbd">Ctrl</span> + <span class="kbd">Y</span></span></div>
+    <div class="row"><span>Toggle theme</span><span><span class="kbd">T</span></span></div>
+    <div class="row"><span>Export CSV</span><span><span class="kbd">E</span></span></div>
+    <div class="row"><span>Today's attendance</span><span><span class="kbd">D</span></span></div>
+    <div class="row"><span>Shortcuts help</span><span><span class="kbd">?</span></span></div>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" class="btn primary" id="shortcutsClose">Got it</button>
+  </div>
+</dialog>
+
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const STORAGE_KEY = 'sms_pro_v2';
+const OLD_KEY     = 'sms_pro_v1';
+const BRANCHES    = ['Electronics & Computer', 'Electronics', 'Computer'];
+const NOTE_COLORS = {
+  blue:   { line:'#3b82f6', bg:'rgba(59,130,246,.10)'  },
+  green:  { line:'#16a34a', bg:'rgba(22,163,74,.10)'   },
+  amber:  { line:'#f59e0b', bg:'rgba(245,158,11,.13)'  },
+  pink:   { line:'#db2777', bg:'rgba(219,39,119,.10)'  },
+  violet: { line:'#7c3aed', bg:'rgba(124,58,237,.10)'  }
+};
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const uid = () => 's' + Math.random().toString(36).slice(2, 9);
+const fmtDate = d => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+const prettyDate = iso => {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString([], { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const DEFAULT_STUDENTS = [
+  { name:'Priya Sharma', roll:'01', branch:'Electronics & Computer' },
+  { name:'Rahul Patil',  roll:'02', branch:'Electronics & Computer' },
+  { name:'Sneha Jadhav', roll:'03', branch:'Electronics & Computer' }
+];
+
+let state = {
+  students: [],
+  notes: [],
+  theme: 'light',
+  currentDate: fmtDate(new Date())
+};
+
+let sortState = { key: 'roll', dir: 1 };
+const undoStack = [];
+const redoStack = [];
+
+/* =========================================================
+   PERSISTENCE
+   ========================================================= */
+function makeStudent(o) {
+  return { id: uid(), name: o.name, roll: o.roll, branch: o.branch, history: o.history || {} };
+}
+
+function load() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) raw = localStorage.getItem(OLD_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      state.students = Array.isArray(p.students) ? p.students.map(s => ({
+        id: s.id || uid(),
+        name: s.name || '',
+        roll: s.roll || '',
+        branch: s.branch || BRANCHES[0],
+        history: s.history || (s.status ? { [state.currentDate]: s.status } : {})
+      })) : [];
+      state.notes   = Array.isArray(p.notes) ? p.notes : [];
+      state.theme   = p.theme === 'dark' ? 'dark' : 'light';
+      if (p.currentDate) state.currentDate = p.currentDate;
+    } else {
+      state.students = DEFAULT_STUDENTS.map(makeStudent);
+    }
+  } catch {
+    state.students = DEFAULT_STUDENTS.map(makeStudent);
+  }
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+/* =========================================================
+   UNDO / REDO
+   ========================================================= */
+function snapshot() {
+  undoStack.push(JSON.stringify({ students: state.students, notes: state.notes, currentDate: state.currentDate }));
+  if (undoStack.length > 80) undoStack.shift();
+  redoStack.length = 0;
+}
+function undo() {
+  if (!undoStack.length) return toast('Nothing to undo', 'warn');
+  redoStack.push(JSON.stringify({ students: state.students, notes: state.notes, currentDate: state.currentDate }));
+  const p = JSON.parse(undoStack.pop());
+  state.students = p.students; state.notes = p.notes; state.currentDate = p.currentDate;
+  render(); toast('Undone ↶', 'warn');
+}
+function redo() {
+  if (!redoStack.length) return toast('Nothing to redo', 'warn');
+  undoStack.push(JSON.stringify({ students: state.students, notes: state.notes, currentDate: state.currentDate }));
+  const p = JSON.parse(redoStack.pop());
+  state.students = p.students; state.notes = p.notes; state.currentDate = p.currentDate;
+  render(); toast('Redone ↷', 'success');
+}
+
+/* =========================================================
+   TOASTS
+   ========================================================= */
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2600);
+}
+
+/* =========================================================
+   CONFIRM
+   ========================================================= */
+function askConfirm(title, message, okLabel = 'Delete') {
+  return new Promise(resolve => {
+    const dlg = $('#confirmDialog');
+    $('#confirmTitle').textContent = title;
+    $('#confirmMsg').textContent = message;
+    const yes = $('#confirmYes'), no = $('#confirmNo');
+    yes.textContent = okLabel;
+    const cleanup = () => { yes.onclick = no.onclick = dlg.oncancel = null; };
+    yes.onclick = () => { cleanup(); dlg.close(); resolve(true); };
+    no.onclick  = () => { cleanup(); dlg.close(); resolve(false); };
+    dlg.oncancel = () => { cleanup(); resolve(false); };
+    dlg.showModal();
+  });
+}
+
+/* =========================================================
+   CONFETTI
+   ========================================================= */
+function confetti() {
+  const colors = ['#4f46e5','#7c3aed','#db2777','#f59e0b','#16a34a','#0ea5e9'];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = (Math.random() * 0.4) + 's';
+    c.style.animationDuration = (1.5 + Math.random() * 1.2) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3200);
+  }
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function getStatus(s, date = state.currentDate) {
+  return (s.history && s.history[date]) || '';
+}
+function studentStats(s) {
+  const vals = Object.values(s.history || {}).filter(Boolean);
+  const marked = vals.length;
+  const present = vals.filter(v => v === 'Present').length;
+  const late = vals.filter(v => v === 'Late').length;
+  const absent = vals.filter(v => v === 'Absent').length;
+  const attended = present + late;
+  const pct = marked ? Math.round((attended / marked) * 100) : 0;
+  return { marked, present, late, absent, pct };
+}
+function initials(name) {
+  return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning ☀️ — let\'s start the day right!';
+  if (h < 17) return 'Good afternoon 🌤️ — keep up the momentum!';
+  return 'Good evening 🌙 — time to wrap up the day!';
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function render() {
+  renderDate();
+  renderStats();
+  renderTable();
+  renderNotes();
+  save();
+}
+
+function renderDate() {
+  $('#attDate').value = state.currentDate;
+  const count = state.students.filter(s => getStatus(s) !== '').length;
+  const today = fmtDate(new Date());
+  const badge = state.currentDate === today ? ' · today' : '';
+  $('#dateInfo').textContent = `${count}/${state.students.length} marked · ${prettyDate(state.currentDate)}${badge}`;
+}
+
+function renderStats() {
+  const total = state.students.length;
+  let present = 0, late = 0, absent = 0;
+  state.students.forEach(s => {
+    const st = getStatus(s);
+    if (st === 'Present') present++;
+    else if (st === 'Late') late++;
+    else if (st === 'Absent') absent++;
+  });
+  const marked = present + late + absent;
+  const pct = marked ? Math.round(((present + late) / marked) * 100) : 0;
+  $('#statTotal').textContent = total;
+  $('#statPresent').textContent = present;
+  $('#statLate').textContent = late;
+  $('#statAbsent').textContent = absent;
+  $('#statPercent').textContent = pct + '%';
+  $('#barFill').style.width = pct + '%';
+}
+
+function renderTable() {
+  const tbody = $('#studentTable');
+  const q = $('#search').value.trim().toLowerCase();
+  const branch = $('#branchFilter').value;
+  const statusF = $('#statusFilter').value;
+
+  let list = state.students.filter(s => {
+    const hay = (s.name + ' ' + s.roll + ' ' + s.branch).toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    if (branch !== 'all' && s.branch !== branch) return false;
+    if (statusF !== 'all' && getStatus(s) !== statusF) return false;
+    return true;
+  });
+
+  const key = sortState.key, dir = sortState.dir;
+  const comparators = {
+    roll:   (a, b) => String(a.roll).localeCompare(String(b.roll), undefined, { numeric: true }),
+    name:   (a, b) => a.name.localeCompare(b.name),
+    branch: (a, b) => a.branch.localeCompare(b.branch),
+    status: (a, b) => (getStatus(a) || 'zz').localeCompare(getStatus(b) || 'zz'),
+    pct:    (a, b) => studentStats(a).pct - studentStats(b).pct
+  };
+  if (comparators[key]) list.sort((a, b) => comparators[key](a, b) * dir);
+
+  $$('thead th[data-sort]').forEach(th => {
+    th.classList.remove('sort-asc', 'sort-desc');
+    if (th.dataset.sort === key) th.classList.add(dir === 1 ? 'sort-asc' : 'sort-desc');
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-cell">🎓 No students match the current filters</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(s => {
+    const status = getStatus(s);
+    const cls = status === 'Present' ? 'present'
+              : status === 'Absent'  ? 'absent'
+              : status === 'Late'    ? 'late' : '';
+    const badge = status
+      ? `<span class="badge ${status.toLowerCase()}">${status}</span>`
+      : `<span class="badge none">Not Marked</span>`;
+    const st = studentStats(s);
+    const pctCls = st.marked === 0 ? '' : st.pct >= 75 ? 'good' : st.pct >= 40 ? 'mid' : 'low';
+
+    return `<tr class="${cls}">
+      <td class="roll" data-label="Roll No">${esc(s.roll)}</td>
+      <td class="name" data-label="Name"><span class="name-inner"><span class="avatar">${esc(initials(s.name))}</span>${esc(s.name)}</span></td>
+      <td data-label="Branch"><span class="chip">${esc(s.branch)}</span></td>
+      <td data-label="Status">${badge}</td>
+      <td data-label="Overall %"><span class="pct-pill ${pctCls}">${st.marked ? st.pct + '%' : '—'}</span></td>
+      <td data-label="Actions">
+        <div class="actions">
+          <button class="act p" data-action="present" data-id="${s.id}" title="Mark Present">✔</button>
+          <button class="act l" data-action="late"    data-id="${s.id}" title="Mark Late">🕒</button>
+          <button class="act a" data-action="absent"  data-id="${s.id}" title="Mark Absent">✘</button>
+          <button class="act v" data-action="view"    data-id="${s.id}" title="View Profile">👤</button>
+          <button class="act e" data-action="edit"    data-id="${s.id}" title="Edit">✎</button>
+          <button class="act d" data-action="delete"  data-id="${s.id}" title="Delete">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderNotes() {
+  const box = $('#notes');
+  const q = $('#noteSearch').value.trim().toLowerCase();
+  let list = state.notes.filter(n => !q || (n.title + ' ' + n.text).toLowerCase().includes(q));
+  list = [...list].sort((a, b) => a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : b.createdAt - a.createdAt);
+
+  if (!list.length) {
+    box.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      ${q ? '🔍 No notes match your search' : '📭 No notes yet — add your first one above!'}</div>`;
+    return;
+  }
+  box.innerHTML = list.map(n => {
+    const c = NOTE_COLORS[n.color] || NOTE_COLORS.blue;
+    const date = new Date(n.createdAt).toLocaleString([], { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    return `<div class="note-card ${n.pinned ? 'pinned' : ''}"
+                 style="border-left-color:${c.line}; background:${c.bg}">
+      <div class="note-top">
+        <div class="note-title">${n.pinned ? '📌 ' : ''}${esc(n.title)}</div>
+        <div class="note-tools">
+          <button data-action="pin"     data-id="${n.id}" title="Pin / Unpin">${n.pinned ? '📍' : '📌'}</button>
+          <button data-action="editnote" data-id="${n.id}" title="Edit">✎</button>
+          <button data-action="delnote"  data-id="${n.id}" title="Delete note">🗑</button>
+        </div>
+      </div>
+      <div class="note-body">${esc(n.text)}</div>
+      <div class="note-meta">🕒 ${date}</div>
+    </div>`;
+  }).join('');
+}
+
+/* =========================================================
+   STUDENT ACTIONS
+   ========================================================= */
+function addStudent() {
+  const name = $('#name').value.trim();
+  const roll = $('#roll').value.trim();
+  const branch = $('#branch').value;
+  if (!name || !roll) return toast('Please enter both Name and Roll No', 'error');
+  if (state.students.some(s => s.roll.toLowerCase() === roll.toLowerCase()))
+    return toast('Roll No "' + roll + '" already exists!', 'warn');
+  snapshot();
+  state.students.push(makeStudent({ name, roll, branch }));
+  $('#name').value = ''; $('#roll').value = '';
+  $('#name').focus();
+  render();
+  toast('Student added ✅', 'success');
+}
+
+function markStatus(id, status) {
+  const s = state.students.find(x => x.id === id);
+  if (!s) return;
+  snapshot();
+  s.history = s.history || {};
+  if (s.history[state.currentDate] === status) delete s.history[state.currentDate];
+  else s.history[state.currentDate] = status;
+  render();
+  checkAllPresent();
+}
+
+function checkAllPresent() {
+  if (!state.students.length) return;
+  const all = state.students.every(s => {
+    const st = getStatus(s);
+    return st === 'Present' || st === 'Late';
+  });
+  if (all) confetti();
+}
+
+function deleteStudent(id) {
+  const s = state.students.find(x => x.id === id);
+  if (!s) return;
+  askConfirm('Delete Student', `Remove "${s.name}" (Roll ${s.roll}) permanently?`).then(ok => {
+    if (!ok) return;
+    snapshot();
+    state.students = state.students.filter(x => x.id !== id);
+    render();
+    toast('Student deleted', 'warn');
+  });
+}
+
+let editingId = null;
+function openEdit(id) {
+  const s = state.students.find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  $('#editName').value = s.name;
+  $('#editRoll').value = s.roll;
+  $('#editBranch').value = s.branch;
+  $('#editDialog').showModal();
+}
+
+$('#editForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const s = state.students.find(x => x.id === editingId);
+  if (!s) return;
+  const name = $('#editName').value.trim();
+  const roll = $('#editRoll').value.trim();
+  if (!name || !roll) return toast('Name and Roll No cannot be empty', 'error');
+  if (state.students.some(x => x.id !== editingId && x.roll.toLowerCase() === roll.toLowerCase()))
+    return toast('Another student already has that Roll No', 'warn');
+  snapshot();
+  s.name = name; s.roll = roll; s.branch = $('#editBranch').value;
+  $('#editDialog').close();
+  render();
+  toast('Student updated ✅', 'success');
+});
+$('#editCancel').addEventListener('click', () => $('#editDialog').close());
+
+function openProfile(id) {
+  const s = state.students.find(x => x.id === id);
+  if (!s) return;
+  const st = studentStats(s);
+  const history = Object.entries(s.history || {}).filter(([, v]) => v)
+    .sort((a, b) => b[0].localeCompare(a[0]));
+  const rows = history.length
+    ? history.map(([d, v]) => `<div class="history-row">
+        <span class="date">${prettyDate(d)}</span>
+        <span class="badge ${v.toLowerCase()}">${v}</span>
+      </div>`).join('')
+    : `<div class="history-row"><span class="date">No attendance recorded yet</span></div>`;
+  $('#profileContent').innerHTML = `
+    <div class="profile-header">
+      <div class="profile-avatar">${esc(initials(s.name))}</div>
+      <div>
+        <div class="profile-name">${esc(s.name)}</div>
+        <div class="profile-roll">Roll No ${esc(s.roll)} · ${esc(s.branch)}</div>
+      </div>
+    </div>
+    <div class="profile-mini-stats">
+      <div class="mini"><b>${st.marked}</b><span>Marked</span></div>
+      <div class="mini"><b style="color:var(--green)">${st.present}</b><span>Present</span></div>
+      <div class="mini"><b style="color:var(--amber)">${st.late}</b><span>Late</span></div>
+      <div class="mini"><b style="color:var(--red)">${st.absent}</b><span>Absent</span></div>
+    </div>
+    <div class="history-list">${rows}</div>`;
+  $('#profileDialog').showModal();
+}
+$('#profileClose').addEventListener('click', () => $('#profileDialog').close());
+
+/* =========================================================
+   BULK
+   ========================================================= */
+async function bulkAction(type) {
+  if (!state.students.length) return toast('No students yet', 'warn');
+  snapshot();
+  if (type === 'reset') {
+    const ok = await askConfirm('Reset Day Attendance',
+      `Clear all marks for ${prettyDate(state.currentDate)}?`, 'Reset');
+    if (!ok) { undoStack.pop(); return; }
+    state.students.forEach(s => { if (s.history) delete s.history[state.currentDate]; });
+    render();
+    return toast('Day attendance reset ↺', 'warn');
+  }
+  const map = { present:'Present', absent:'Absent', late:'Late' };
+  state.students.forEach(s => { s.history = s.history || {}; s.history[state.currentDate] = map[type]; });
+  render();
+  toast('All marked ' + map[type] + ' ✅', 'success');
+  if (type === 'present') confetti();
+}
+
+/* =========================================================
+   DATE NAV
+   ========================================================= */
+function setDate(iso) { state.currentDate = iso; render(); }
+function shiftDate(days) {
+  const d = new Date(state.currentDate + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  setDate(fmtDate(d));
+}
+
+/* =========================================================
+   CSV EXPORT  — full history or current date only
+   ========================================================= */
+function exportCSV() {
+  if (!state.students.length) return toast('Nothing to export', 'warn');
+
+  const scope = $('#exportScope').value;
+  const sorted = [...state.students].sort((a, b) =>
+    String(a.roll).localeCompare(String(b.roll), undefined, { numeric: true }));
+
+  let header, rows;
+
+  if (scope === 'current') {
+    header = ['Roll No', 'Name', 'Branch', `Status (${state.currentDate})`, 'Overall %'];
+    rows = sorted.map(s => {
+      const st = studentStats(s);
+      return [s.roll, s.name, s.branch, getStatus(s) || 'Not Marked', st.marked ? st.pct + '%' : '—'];
+    });
+  } else {
+    // collect every recorded date across all students
+    const dateSet = new Set();
+    state.students.forEach(s => Object.keys(s.history || {}).forEach(d => {
+      if (s.history[d]) dateSet.add(d);
+    }));
+    const dates = [...dateSet].sort();
+    header = ['Roll No', 'Name', 'Branch', ...dates, 'Overall %'];
+    rows = sorted.map(s => {
+      const st = studentStats(s);
+      return [
+        s.roll, s.name, s.branch,
+        ...dates.map(d => (s.history && s.history[d]) || '—'),
+        st.marked ? st.pct + '%' : '—'
+      ];
+    });
+  }
+
+  const csv = [header, ...rows]
+    .map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','))
+    .join('\r\n');
+
+  const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = scope === 'current'
+    ? `attendance_${state.currentDate}.csv`
+    : `attendance_all_${fmtDate(new Date())}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(scope === 'current' ? 'CSV (current date) downloaded ⬇' : 'CSV (all dates) downloaded ⬇', 'success');
+}
+
+/* =========================================================
+   IMPORT / BACKUP / RESTORE
+   ========================================================= */
+function importCSV() {
+  const text = $('#importText').value.trim();
+  if (!text) return toast('Paste some student lines first', 'error');
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let added = 0, skipped = 0;
+  snapshot();
+
+  lines.forEach(line => {
+    const parts = line.split(',').map(p => p.trim());
+    if (parts.length < 2) { skipped++; return; }
+    let roll, name, branch;
+    if (/^\d/.test(parts[0])) { roll = parts[0]; name = parts[1]; branch = parts[2] || BRANCHES[0]; }
+    else { name = parts[0]; roll = parts[1]; branch = parts[2] || BRANCHES[0]; }
+    if (!roll || !name) { skipped++; return; }
+    if (!BRANCHES.includes(branch)) branch = BRANCHES[0];
+    if (state.students.some(s => s.roll.toLowerCase() === roll.toLowerCase())) { skipped++; return; }
+    state.students.push(makeStudent({ name, roll, branch }));
+    added++;
+  });
+
+  if (!added) { undoStack.pop(); return toast(`No students imported (${skipped} skipped)`, 'warn'); }
+  $('#importText').value = '';
+  $('#importDialog').close();
+  render();
+  toast(`Imported ${added} student${added > 1 ? 's' : ''} ✅ (${skipped} skipped)`, 'success');
+}
+
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sms_backup_${fmtDate(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded 💾', 'success');
+}
+
+function restoreBackup(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const p = JSON.parse(e.target.result);
+      if (!p.students || !Array.isArray(p.students)) throw new Error('bad');
+      snapshot();
+      state.students = p.students.map(s => ({
+        id: s.id || uid(),
+        name: s.name || '',
+        roll: s.roll || '',
+        branch: s.branch || BRANCHES[0],
+        history: s.history || {}
+      }));
+      state.notes = Array.isArray(p.notes) ? p.notes : [];
+      if (p.currentDate) state.currentDate = p.currentDate;
+      $('#importDialog').close();
+      render();
+      toast('Backup restored ✅', 'success');
+    } catch { toast('Invalid backup file', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+/* =========================================================
+   NOTES
+   ========================================================= */
+function addNote() {
+  const title = $('#noteTitle').value.trim();
+  const text  = $('#noteText').value.trim();
+  if (!title || !text) return toast('Enter both a subject and a note', 'error');
+  snapshot();
+  state.notes.push({ id: uid(), title, text, color: $('#noteColor').value,
+    pinned: false, createdAt: Date.now() });
+  $('#noteTitle').value = ''; $('#noteText').value = '';
+  $('#noteTitle').focus();
+  render();
+  toast('Note saved 📝', 'success');
+}
+
+function editNote(id) {
+  const n = state.notes.find(x => x.id === id);
+  if (!n) return;
+  const newTitle = prompt('Edit note title:', n.title);
+  if (newTitle === null) return;
+  const newText = prompt('Edit note text:', n.text);
+  if (newText === null) return;
+  const t = newTitle.trim(), x = newText.trim();
+  if (!t || !x) return toast('Title and text cannot be empty', 'error');
+  snapshot();
+  n.title = t; n.text = x;
+  render();
+  toast('Note updated ✅', 'success');
+}
+
+async function deleteNote(id) {
+  const n = state.notes.find(x => x.id === id);
+  if (!n) return;
+  const ok = await askConfirm('Delete Note', `Delete the note "${n.title}"?`);
+  if (!ok) return;
+  snapshot();
+  state.notes = state.notes.filter(x => x.id !== id);
+  render();
+  toast('Note deleted', 'warn');
+}
+
+function togglePin(id) {
+  const n = state.notes.find(x => x.id === id);
+  if (!n) return;
+  snapshot();
+  n.pinned = !n.pinned;
+  render();
+}
+
+/* =========================================================
+   THEME
+   ========================================================= */
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  $('#themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(); save();
+}
+
+/* =========================================================
+   SELECTS
+   ========================================================= */
+function fillSelect(sel, items, allLabel) {
+  sel.innerHTML = '';
+  if (allLabel) {
+    const o = document.createElement('option');
+    o.value = 'all'; o.textContent = allLabel; sel.appendChild(o);
+  }
+  items.forEach(v => {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = v; sel.appendChild(o);
+  });
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+function bindEvents() {
+  $('#addBtn').addEventListener('click', addStudent);
+  $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') addStudent(); });
+  $('#roll').addEventListener('keydown', e => { if (e.key === 'Enter') addStudent(); });
+
+  $('#search').addEventListener('input', renderTable);
+  $('#branchFilter').addEventListener('change', renderTable);
+  $('#statusFilter').addEventListener('change', renderTable);
+
+  $$('thead th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (sortState.key === k) sortState.dir *= -1;
+      else { sortState.key = k; sortState.dir = 1; }
+      renderTable();
+    });
+  });
+
+  $('#studentTable').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === 'present') markStatus(id, 'Present');
+    if (action === 'late')    markStatus(id, 'Late');
+    if (action === 'absent')  markStatus(id, 'Absent');
+    if (action === 'view')    openProfile(id);
+    if (action === 'edit')    openEdit(id);
+    if (action === 'delete')  deleteStudent(id);
+  });
+
+  $$('[data-bulk]').forEach(b => b.addEventListener('click', () => bulkAction(b.dataset.bulk)));
+
+  $('#attDate').addEventListener('change', e => setDate(e.target.value || state.currentDate));
+  $('#prevDate').addEventListener('click', () => shiftDate(-1));
+  $('#nextDate').addEventListener('click', () => shiftDate(1));
+  $('#todayBtn').addEventListener('click', () => setDate(fmtDate(new Date())));
+
+  $('#exportBtn').addEventListener('click', exportCSV);
+  $('#printBtn').addEventListener('click', () => window.print());
+
+  $('#addNoteBtn').addEventListener('click', addNote);
+  $('#noteText').addEventListener('keydown', e => { if (e.key === 'Enter') addNote(); });
+  $('#noteTitle').addEventListener('keydown', e => { if (e.key === 'Enter') $('#noteText').focus(); });
+  $('#noteSearch').addEventListener('input', renderNotes);
+
+  $('#notes').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === 'pin')      togglePin(id);
+    if (action === 'editnote') editNote(id);
+    if (action === 'delnote')  deleteNote(id);
+  });
+
+  $('#themeBtn').addEventListener('click', toggleTheme);
+  $('#undoBtn').addEventListener('click', undo);
+  $('#redoBtn').addEventListener('click', redo);
+  $('#shortcutsBtn').addEventListener('click', () => $('#shortcutsDialog').showModal());
+  $('#shortcutsClose').addEventListener('click', () => $('#shortcutsDialog').close());
+
+  $('#importCsvBtn').addEventListener('click', () => $('#importDialog').showModal());
+  $('#importCancel').addEventListener('click', () => $('#importDialog').close());
+  $('#importCsvConfirm').addEventListener('click', importCSV);
+  $('#backupBtn').addEventListener('click', downloadBackup);
+  $('#restoreFile').addEventListener('change', e => {
+    if (e.target.files[0]) restoreBackup(e.target.files[0]);
+  });
+
+  $('#resetAllBtn').addEventListener('click', async () => {
+    const ok = await askConfirm('Reset All Data',
+      'This will erase all students and notes from this browser. Continue?', 'Reset All');
+    if (!ok) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(OLD_KEY);
+    state = { students: DEFAULT_STUDENTS.map(makeStudent), notes: [],
+      theme: state.theme, currentDate: fmtDate(new Date()) };
+    undoStack.length = 0; redoStack.length = 0;
+    render();
+    toast('All data reset', 'warn');
+  });
+
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    const mod = e.ctrlKey || e.metaKey;
+
+    if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+    if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+      e.preventDefault(); redo(); return;
+    }
+    if (typing) return;
+
+    if (e.key === '/') { e.preventDefault(); $('#search').focus(); }
+    else if (e.key === '?') { e.preventDefault(); $('#shortcutsDialog').showModal(); }
+    else if (e.key.toLowerCase() === 'n') { e.preventDefault(); $('#name').focus(); }
+    else if (e.key.toLowerCase() === 't') { toggleTheme(); }
+    else if (e.key.toLowerCase() === 'e') { exportCSV(); }
+    else if (e.key.toLowerCase() === 'd') { setDate(fmtDate(new Date())); }
+  });
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+(function init() {
+  load();
+  applyTheme();
+  $('#greetLine').textContent = greeting();
+
+  fillSelect($('#branch'), BRANCHES);
+  fillSelect($('#editBranch'), BRANCHES);
+  fillSelect($('#branchFilter'), BRANCHES, 'All Branches');
+
+  bindEvents();
+  render();
+})();
+</script>
+</body>
+</html>
